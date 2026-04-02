@@ -1,0 +1,264 @@
+@import "tailwindcss";
+
+/* 
+  💡 DESIGN SYSTEM — @theme block
+  ─────────────────────────────────
+  In Tailwind v4, @theme replaces tailwind.config.js for design tokens.
+  Every value here generates utility classes automatically.
+  e.g. --color-primary → bg-primary, text-primary, border-primary
+*/
+@theme {
+  /* Color Palette — Carefully curated for a finance dashboard */
+  --color-primary: #6366f1;        /* Indigo — trust, professionalism */
+  --color-primary-light: #818cf8;
+  --color-primary-dark: #4f46e5;
+  --color-secondary: #8b5cf6;      /* Violet accent */
+  
+  --color-success: #10b981;        /* Green — income, positive */
+  --color-success-light: #34d399;
+  --color-danger: #ef4444;         /* Red — expenses, negative */
+  --color-danger-light: #f87171;
+  --color-warning: #f59e0b;        /* Amber — alerts */
+  --color-info: #3b82f6;           /* Blue — informational */
+
+  /* Surfaces — these change with dark/light mode via CSS variables */
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-surface-hover: var(--surface-hover);
+  --color-sidebar: var(--sidebar-bg);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-card: var(--card-bg);
+  --color-card-border: var(--card-border);
+  --color-modal-overlay: var(--modal-overlay);
+
+  /* Text colors */
+  --color-heading: var(--text-heading);
+  --color-body: var(--text-body);
+  --color-muted: var(--text-muted);
+  --color-inverse: var(--text-inverse);
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  /* Shadows */
+  --shadow-card: var(--shadow-card-val);
+  --shadow-card-hover: var(--shadow-card-hover-val);
+  --shadow-dropdown: var(--shadow-dropdown-val);
+  --shadow-modal: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+
+  /* Animations */
+  --animate-fade-in: fade-in 0.5s ease-out;
+  --animate-slide-up: slide-up 0.4s ease-out;
+  --animate-slide-in-right: slide-in-right 0.3s ease-out;
+  --animate-scale-in: scale-in 0.2s ease-out;
+  --animate-pulse-soft: pulse-soft 2s ease-in-out infinite;
+  --animate-counter: counter 1s ease-out;
+}
+
+/*
+  💡 CSS CUSTOM PROPERTIES — Light/Dark Mode
+  ────────────────────────────────────────────
+  We use CSS variables (custom properties) for theme values.
+  The @theme block above references these via var(--surface) etc.
+  When [data-theme="dark"] is set on <html>, all colors swap instantly!
+  This is better than re-rendering React — pure CSS, zero JS flicker.
+*/
+:root {
+  /* Light mode (default) */
+  --surface: #f8fafc;
+  --surface-alt: #ffffff;
+  --surface-hover: #f1f5f9;
+  --sidebar-bg: #ffffff;
+  --sidebar-hover: #f1f5f9;
+  --card-bg: #ffffff;
+  --card-border: #e2e8f0;
+  --modal-overlay: rgba(0, 0, 0, 0.3);
+  --text-heading: #0f172a;
+  --text-body: #334155;
+  --text-muted: #94a3b8;
+  --text-inverse: #ffffff;
+  --shadow-card-val: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-card-hover-val: 0 10px 25px rgba(0, 0, 0, 0.08), 0 4px 10px rgba(0, 0, 0, 0.04);
+  --shadow-dropdown-val: 0 10px 25px rgba(0, 0, 0, 0.1);
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.3);
+  --input-bg: #ffffff;
+  --input-border: #e2e8f0;
+  --chart-grid: #e2e8f0;
+  --scrollbar-thumb: #cbd5e1;
+  --scrollbar-track: #f1f5f9;
+}
+
+[data-theme="dark"] {
+  --surface: #0f172a;
+  --surface-alt: #1e293b;
+  --surface-hover: #334155;
+  --sidebar-bg: #1e293b;
+  --sidebar-hover: #334155;
+  --card-bg: #1e293b;
+  --card-border: #334155;
+  --modal-overlay: rgba(0, 0, 0, 0.6);
+  --text-heading: #f1f5f9;
+  --text-body: #cbd5e1;
+  --text-muted: #64748b;
+  --text-inverse: #0f172a;
+  --shadow-card-val: 0 1px 3px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.15);
+  --shadow-card-hover-val: 0 10px 25px rgba(0, 0, 0, 0.3), 0 4px 10px rgba(0, 0, 0, 0.2);
+  --shadow-dropdown-val: 0 10px 25px rgba(0, 0, 0, 0.4);
+  --glass-bg: rgba(30, 41, 59, 0.7);
+  --glass-border: rgba(51, 65, 85, 0.5);
+  --input-bg: #1e293b;
+  --input-border: #334155;
+  --chart-grid: #334155;
+  --scrollbar-thumb: #475569;
+  --scrollbar-track: #1e293b;
+}
+
+/*
+  💡 KEYFRAME ANIMATIONS
+  ──────────────────────
+  These drive our micro-interactions. @keyframes define the
+  "start" and "end" states of an animation. The @theme animate-*
+  values reference these by name.
+*/
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+@keyframes counter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/*
+  💡 BASE STYLES
+  ──────────────
+  Global resets and defaults. We set the font, background,
+  and smooth scrolling here so every page inherits them.
+*/
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--surface);
+  color: var(--text-body);
+  transition: background-color 0.3s ease, color 0.3s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/*
+  💡 UTILITY CLASSES  
+  ──────────────────
+  Custom utilities that Tailwind doesn't provide out of the box.
+  These use our CSS variables for glass effects and gradient borders.
+*/
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+}
+
+.gradient-border {
+  position: relative;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6, #a855f7);
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.gradient-border:hover::before {
+  opacity: 1;
+}
+
+/* Gradient text utility */
+.gradient-text {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Custom scrollbar for webkit */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Input styles */
+input, select, textarea {
+  background-color: var(--input-bg);
+  border-color: var(--input-border);
+  color: var(--text-body);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  outline: none;
+}
+
+/* Recharts overrides */
+.recharts-text {
+  fill: var(--text-muted) !important;
+  font-size: 12px !important;
+}
+
+.recharts-cartesian-grid line {
+  stroke: var(--chart-grid) !important;
+}
