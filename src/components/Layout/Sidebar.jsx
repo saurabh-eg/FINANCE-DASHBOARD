@@ -73,12 +73,10 @@ const Sidebar = ({ isOpen, onClose }) => {
         {/* ─── Logo / Brand ─── */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-card-border">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-linear-to-br from-primary to-secondary flex items-center justify-center shadow-lg">
-              <TrendingUp className="w-5 h-5 text-white" />
-            </div>
+            <img src="/logo.svg" alt="FinTrack Logo" className="w-10 h-10 object-contain drop-shadow-md" />
             <div>
-              <h1 className="text-lg font-bold text-heading tracking-tight">FinTrack</h1>
-              <p className="text-xs text-muted">Finance Dashboard</p>
+              <h1 className="text-xl font-bold text-heading tracking-tight leading-none mb-1">FinTrack</h1>
+              <p className="text-[10px] text-muted uppercase tracking-wider font-semibold">Finance Dashboard</p>
             </div>
           </div>
           {/* Mobile close button */}

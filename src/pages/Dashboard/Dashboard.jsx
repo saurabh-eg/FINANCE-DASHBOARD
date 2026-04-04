@@ -171,8 +171,13 @@ const Dashboard = () => {
               <AreaChart data={balanceTrend} margin={{ top: 5, right: 10, bottom: 5, left: 10 }}>
                 <defs>
                   <linearGradient id="balanceGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#6366f1" stopOpacity={0.3} />
-                    <stop offset="100%" stopColor="#6366f1" stopOpacity={0.0} />
+                    <stop offset="0%" stopColor="#6366f1" stopOpacity={0.4} />
+                    <stop offset="100%" stopColor="#8b5cf6" stopOpacity={0.0} />
+                  </linearGradient>
+                  <linearGradient id="balanceStroke" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#4f46e5" />
+                    <stop offset="50%" stopColor="#8b5cf6" />
+                    <stop offset="100%" stopColor="#a855f7" />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -194,11 +199,11 @@ const Dashboard = () => {
                 <Area
                   type="monotone"
                   dataKey="balance"
-                  stroke="#6366f1"
-                  strokeWidth={2.5}
+                  stroke="url(#balanceStroke)"
+                  strokeWidth={3}
                   fill="url(#balanceGradient)"
                   dot={false}
-                  activeDot={{ r: 6, fill: '#6366f1', stroke: '#fff', strokeWidth: 2 }}
+                  activeDot={{ r: 6, fill: '#8b5cf6', stroke: '#fff', strokeWidth: 2 }}
                 />
               </AreaChart>
             </ResponsiveContainer>
