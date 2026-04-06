@@ -33,6 +33,9 @@ import { useApp } from '../../context/AppContext';
 import { formatCurrency, formatDate, exportToCSV } from '../../utils/helpers';
 import { CATEGORIES, getCategoryInfo } from '../../data/mockData';
 import TransactionModal from '../../components/TransactionModal/TransactionModal';
+import { TransactionsSkeleton } from '../../components/Skeletons/Skeletons';
+import PageTransition from '../../components/Layout/PageTransition';
+import { motion } from 'framer-motion';
 import EmptyState from '../../components/EmptyState/EmptyState';
 import {
   Search,
@@ -53,11 +56,15 @@ import {
 const ITEMS_PER_PAGE = 10;
 
 const Transactions = () => {
-  const { state, dispatch, filteredTransactions, isAdmin } = useApp();
+  const { state, dispatch, asyncActions, filteredTransactions, isAdmin } = useApp();
   const [currentPage, setCurrentPage] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState(null);
   const [deleteConfirm, setDeleteConfirm] = useState(null);
+
+  if (state.isInitialLoading) {
+    return <TransactionsSkeleton />;
+  }
 
   // Pagination calculations
   const totalPages = Math.ceil(filteredTransactions.length / ITEMS_PER_PAGE);
@@ -91,10 +98,11 @@ const Transactions = () => {
   // CRUD handlers
   const handleSave = (transaction) => {
     if (editingTransaction) {
-      dispatch({ type: 'EDIT_TRANSACTION', payload: transaction });
+      asyncActions.editTransaction(transaction);
     } else {
-      dispatch({ type: 'ADD_TRANSACTION', payload: transaction });
+      asyncActions.addTransaction(transaction);
     }
+    // Note: We close the modal immediately. The pending state handles the rest.
   };
 
   const handleEdit = (txn) => {
@@ -103,7 +111,7 @@ const Transactions = () => {
   };
 
   const handleDelete = (id) => {
-    dispatch({ type: 'DELETE_TRANSACTION', payload: id });
+    asyncActions.deleteTransaction(id);
     setDeleteConfirm(null);
   };
 
@@ -119,7 +127,7 @@ const Transactions = () => {
   const hasActiveFilters = state.filters.search || state.filters.category !== 'all' || state.filters.type !== 'all' || state.filters.month !== 'all';
 
   return (
-    <div className="space-y-5 animate-fade-in">
+    <PageTransition className="space-y-5">
       {/* ─── Filter Bar ─── */}
       <div className="bg-card border border-card-border rounded-2xl p-4 sm:p-5 shadow-card">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
@@ -277,10 +285,12 @@ const Transactions = () => {
                 {paginatedData.map((txn, idx) => {
                   const catInfo = getCategoryInfo(txn.category);
                   return (
-                    <tr
+                    <motion.tr
                       key={txn.id}
-                      className="hover:bg-surface-hover transition-colors duration-150 animate-fade-in"
-                      style={{ animationDelay: `${idx * 30}ms` }}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: idx * 0.05 }}
+                      className="hover:bg-surface-hover transition-colors duration-150"
                     >
                       <td className="px-5 py-3.5 text-sm text-muted whitespace-nowrap">
                         {formatDate(txn.date)}
@@ -355,7 +365,7 @@ const Transactions = () => {
                           </div>
                         </td>
                       )}
-                    </tr>
+                    </motion.tr>
                   );
                 })}
               </tbody>
@@ -424,8 +434,9 @@ const Transactions = () => {
         }}
         onSave={handleSave}
         transaction={editingTransaction}
+        isPending={state.isActionPending}
       />
-    </div>
+    </PageTransition>
   );
 };
 

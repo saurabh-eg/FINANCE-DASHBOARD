@@ -13,6 +13,10 @@
   4. AI-style insight observations
 */
 
+import { useRef } from 'react';
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
+import toast from 'react-hot-toast';
 import { useApp } from '../../context/AppContext';
 import {
   getInsights,
@@ -20,6 +24,7 @@ import {
   getMonthlyData,
 } from '../../utils/helpers';
 import { getCategoryInfo } from '../../data/mockData';
+import PageTransition from '../../components/Layout/PageTransition';
 import {
   TrendingUp,
   TrendingDown,
@@ -31,6 +36,7 @@ import {
   Target,
   ArrowUpRight,
   ArrowDownRight,
+  Download,
 } from 'lucide-react';
 import {
   BarChart,
@@ -47,6 +53,39 @@ const Insights = () => {
   const { state } = useApp();
   const insights = getInsights(state.transactions);
   const monthlyData = getMonthlyData(state.transactions);
+  
+  const printRef = useRef(null);
+
+  const handleDownloadPDF = async () => {
+    const element = printRef.current;
+    if (!element) return;
+    
+    const toastId = toast.loading('Generating high-res visual statement...');
+    
+    try {
+      // html2canvas takes a screenshot of the DOM element
+      const canvas = await html2canvas(element, { 
+        scale: 2, 
+        useCORS: true, 
+        backgroundColor: document.documentElement.getAttribute('data-theme') === 'dark' ? '#0a0a0f' : '#f8fafc'
+      });
+      const imgData = canvas.toDataURL('image/png');
+      
+      // Initialize pdf: portrait, millimeters, A4 size
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      // Calculate height based on aspect ratio
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+      
+      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+      pdf.save('Financial_Statement.pdf');
+      
+      toast.success('Statement downloaded!', { id: toastId });
+    } catch (error) {
+      console.error(error);
+      toast.error('Failed to generate PDF', { id: toastId });
+    }
+  };
 
   /* Custom tooltip for bar chart */
   const CustomTooltip = ({ active, payload, label }) => {
@@ -66,13 +105,30 @@ const Insights = () => {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      {/* ─── Top Insight Cards ─── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <PageTransition className="space-y-6">
+      {/* ─── Header & Actions ─── */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-card border border-card-border p-4 sm:p-5 rounded-2xl shadow-sm">
+        <div>
+          <h2 className="text-xl font-bold text-heading">Monthly Statement</h2>
+          <p className="text-sm text-muted">Generate and review your financial posture.</p>
+        </div>
+        <button 
+          onClick={handleDownloadPDF}
+          className="flex items-center gap-2 bg-primary text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-lg shadow-primary/20 hover:bg-primary-dark transition-colors"
+        >
+          <Download className="w-4 h-4"/> 
+          Download PDF
+        </button>
+      </div>
+
+      {/* ─── Printable Document Area ─── */}
+      <div ref={printRef} className="space-y-6 p-1 bg-surface">
+        {/* ─── Top Insight Cards ─── */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Savings Rate */}
         <div className="bg-card border border-card-border rounded-2xl p-5 shadow-card animate-slide-up">
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-xl bg-linear-to-br from-success to-emerald-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-linear-to-br from-success to-success-light flex items-center justify-center">
               <PiggyBank className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -92,7 +148,7 @@ const Insights = () => {
         {/* Daily Average Spend */}
         <div className="bg-card border border-card-border rounded-2xl p-5 shadow-card animate-slide-up" style={{ animationDelay: '100ms' }}>
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-xl bg-linear-to-br from-info to-blue-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-linear-to-br from-primary to-[#60a5fa] flex items-center justify-center">
               <CalendarDays className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -110,8 +166,8 @@ const Insights = () => {
           <div className="flex items-center gap-3 mb-3">
             <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
               insights.spendingChange <= 0
-                ? 'bg-linear-to-br from-success to-emerald-400'
-                : 'bg-linear-to-br from-danger to-orange-400'
+                ? 'bg-linear-to-br from-success to-success-light'
+                : 'bg-linear-to-br from-danger to-[#fb923c]'
             }`}>
               {insights.spendingChange <= 0 
                 ? <ArrowDownRight className="w-5 h-5 text-white" />
@@ -135,7 +191,7 @@ const Insights = () => {
         {/* Top Category */}
         <div className="bg-card border border-card-border rounded-2xl p-5 shadow-card animate-slide-up" style={{ animationDelay: '300ms' }}>
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-xl bg-linear-to-br from-warning to-amber-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-linear-to-br from-warning to-[#fbbf24] flex items-center justify-center">
               <ShoppingBag className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -156,7 +212,7 @@ const Insights = () => {
           <p className="text-sm text-muted">Compare your earnings and spending month by month</p>
         </div>
         <div className="h-[300px] sm:h-[350px]">
-          <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+          <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={1}>
             <BarChart data={monthlyData} margin={{ top: 5, right: 10, bottom: 5, left: 10 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis
@@ -249,8 +305,8 @@ const Insights = () => {
           </div>
           <div className="space-y-4">
             {/* Insight 1 */}
-            <div className="flex gap-3 p-3 rounded-xl bg-surface-hover/50">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+            <div className="flex gap-3 p-3 rounded-xl bg-surface-hover">
+              <div className="w-8 h-8 rounded-lg bg-[#6366f115] flex items-center justify-center shrink-0">
                 <Target className="w-4 h-4 text-primary" />
               </div>
               <div>
@@ -263,8 +319,8 @@ const Insights = () => {
             </div>
 
             {/* Insight 2 */}
-            <div className="flex gap-3 p-3 rounded-xl bg-surface-hover/50">
-              <div className="w-8 h-8 rounded-lg bg-success/10 flex items-center justify-center shrink-0">
+            <div className="flex gap-3 p-3 rounded-xl bg-surface-hover">
+              <div className="w-8 h-8 rounded-lg bg-[#10b98115] flex items-center justify-center shrink-0">
                 <PiggyBank className="w-4 h-4 text-success" />
               </div>
               <div>
@@ -278,8 +334,8 @@ const Insights = () => {
             </div>
 
             {/* Insight 3 */}
-            <div className="flex gap-3 p-3 rounded-xl bg-surface-hover/50">
-              <div className="w-8 h-8 rounded-lg bg-warning/10 flex items-center justify-center shrink-0">
+            <div className="flex gap-3 p-3 rounded-xl bg-surface-hover">
+              <div className="w-8 h-8 rounded-lg bg-[#f59e0b15] flex items-center justify-center shrink-0">
                 <AlertCircle className="w-4 h-4 text-warning" />
               </div>
               <div>
@@ -293,8 +349,8 @@ const Insights = () => {
 
             {/* Insight 4 */}
             {insights.largestExpense && (
-              <div className="flex gap-3 p-3 rounded-xl bg-surface-hover/50">
-                <div className="w-8 h-8 rounded-lg bg-danger/10 flex items-center justify-center shrink-0">
+              <div className="flex gap-3 p-3 rounded-xl bg-surface-hover">
+                <div className="w-8 h-8 rounded-lg bg-[#ef444415] flex items-center justify-center shrink-0">
                   {insights.spendingChange > 0 
                     ? <TrendingUp className="w-4 h-4 text-danger" />
                     : <TrendingDown className="w-4 h-4 text-success" />
@@ -310,8 +366,8 @@ const Insights = () => {
             )}
 
             {/* Insight 5 */}
-            <div className="flex gap-3 p-3 rounded-xl bg-surface-hover/50">
-              <div className="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center shrink-0">
+            <div className="flex gap-3 p-3 rounded-xl bg-surface-hover">
+              <div className="w-8 h-8 rounded-lg bg-[#8b5cf615] flex items-center justify-center shrink-0">
                 <CalendarDays className="w-4 h-4 text-secondary" />
               </div>
               <div>
@@ -326,7 +382,8 @@ const Insights = () => {
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </PageTransition>
   );
 };
 

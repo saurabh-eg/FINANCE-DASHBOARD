@@ -27,9 +27,25 @@ import Dashboard from './pages/Dashboard/Dashboard';
 import Transactions from './pages/Transactions/Transactions';
 import Insights from './pages/Insights/Insights';
 
+import { Toaster } from 'react-hot-toast';
+
 function App() {
   return (
     <AppProvider>
+      <Toaster 
+        position="bottom-right" 
+        toastOptions={{
+          style: {
+            background: 'var(--card-bg)',
+            color: 'var(--text-heading)',
+            border: '1px solid var(--card-border)',
+            borderRadius: '12px',
+            fontSize: '14px',
+            fontWeight: '500',
+            boxShadow: 'var(--shadow-dropdown-val)',
+          },
+        }}
+      />
       <BrowserRouter>
         <Routes>
           {/* 

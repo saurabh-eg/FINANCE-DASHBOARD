@@ -29,6 +29,7 @@
 */
 
 import { createContext, useContext, useReducer, useEffect } from 'react';
+import toast from 'react-hot-toast';
 import { initialTransactions } from '../data/mockData';
 
 // ─── Initial State ───
@@ -65,6 +66,8 @@ const getInitialState = () => {
       key: 'date',
       direction: 'desc', // newest first
     },
+    isInitialLoading: true, // true on first load
+    isActionPending: false, // true during CRUD
   };
 };
 
@@ -127,6 +130,12 @@ const appReducer = (state, action) => {
     case 'SET_SORT':
       return { ...state, sortConfig: action.payload };
 
+    case 'SET_INITIAL_LOADING':
+      return { ...state, isInitialLoading: action.payload };
+
+    case 'SET_ACTION_PENDING':
+      return { ...state, isActionPending: action.payload };
+
     default:
       // If an unknown action type is dispatched, log a warning
       console.warn(`Unknown action type: ${action.type}`);
@@ -175,9 +184,52 @@ export const AppProvider = ({ children }) => {
       transactions: state.transactions,
       role: state.role,
       theme: state.theme,
+      // We explicitly DO NOT save loading states
     };
     localStorage.setItem('fintrack_state', JSON.stringify(toSave));
   }, [state.transactions, state.role, state.theme]);
+
+  // Simulate initial API load
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      dispatch({ type: 'SET_INITIAL_LOADING', payload: false });
+    }, 600); // 600ms fake delay
+    return () => clearTimeout(timer);
+  }, []);
+
+  /*
+    💡 Async Action Wrappers
+    ────────────────────────
+    These functions simulate asynchronous API calls.
+    They set isActionPending to true, wait 600ms, dispatch
+    the real action, show a toast, and then set isActionPending false.
+  */
+  const asyncActions = {
+    addTransaction: (data) => {
+      dispatch({ type: 'SET_ACTION_PENDING', payload: true });
+      setTimeout(() => {
+        dispatch({ type: 'ADD_TRANSACTION', payload: data });
+        dispatch({ type: 'SET_ACTION_PENDING', payload: false });
+        toast.success('Transaction added successfully!');
+      }, 600);
+    },
+    editTransaction: (data) => {
+      dispatch({ type: 'SET_ACTION_PENDING', payload: true });
+      setTimeout(() => {
+        dispatch({ type: 'EDIT_TRANSACTION', payload: data });
+        dispatch({ type: 'SET_ACTION_PENDING', payload: false });
+        toast.success('Transaction updated!');
+      }, 600);
+    },
+    deleteTransaction: (id) => {
+      dispatch({ type: 'SET_ACTION_PENDING', payload: true });
+      setTimeout(() => {
+        dispatch({ type: 'DELETE_TRANSACTION', payload: id });
+        dispatch({ type: 'SET_ACTION_PENDING', payload: false });
+        toast.success('Transaction deleted!');
+      }, 600);
+    }
+  };
 
   /*
     💡 Filtered & Sorted Transactions (Derived State)
@@ -237,6 +289,7 @@ export const AppProvider = ({ children }) => {
   const value = {
     state,
     dispatch,
+    asyncActions,
     filteredTransactions: getFilteredTransactions(),
     isAdmin: state.role === 'admin',
   };
